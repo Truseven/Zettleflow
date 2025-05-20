@@ -5,7 +5,7 @@ import type { Note } from '@/app/types';
 import { useNotes } from '@/contexts/NoteContext';
 import { cn } from '@/lib/utils';
 import { FileText, PlusCircle, Trash2 } from 'lucide-react';
-import { Button } from './ui/button';
+import { Button, buttonVariants } from './ui/button'; // Added buttonVariants import
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,6 +70,9 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
         <span className="truncate" title={`${note.id} - ${note.title}`}>{note.id} - {note.title}</span>
       </div>
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-2">
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleAddNewChild} title={`Add child note to ${note.title} (${note.id})`}>
+          <PlusCircle className="h-4 w-4" />
+        </Button>
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogTrigger asChild onClick={handleDialogTriggerClick}>
             <Button variant="ghost" size="icon" className="h-7 w-7" title={`Delete note ${note.title} (${note.id})`}>
@@ -87,15 +90,17 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={(e) => { e.stopPropagation(); setIsDeleteDialogOpen(false); }}>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteConfirm}>
+              <AlertDialogAction 
+                onClick={handleDeleteConfirm} 
+                className={cn(
+                  buttonVariants({ variant: "destructive" }),
+                  "bg-destructive text-destructive-foreground hover:bg-destructive/90" // Ensure destructive styles are explicitly applied if needed
+              )}>
                 Confirm Delete
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleAddNewChild} title={`Add child note to ${note.title} (${note.id})`}>
-          <PlusCircle className="h-4 w-4" />
-        </Button>
       </div>
     </div>
   );

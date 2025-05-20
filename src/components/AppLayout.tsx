@@ -31,7 +31,7 @@ export function AppLayout() {
       <Sidebar collapsible="icon" className="border-r">
         <SidebarHeader className="p-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-semibold text-primary">ZettelFlow</h1>
+            <h1 className="text-2xl font-semibold text-primary group-data-[state=collapsed]:hidden">ZettelFlow</h1>
             <SidebarTrigger />
           </div>
         </SidebarHeader>

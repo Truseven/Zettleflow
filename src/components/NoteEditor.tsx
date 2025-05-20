@@ -11,12 +11,26 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from 'react';
 import { LinkSuggester } from './LinkSuggester';
 import { Badge } from './ui/badge';
-import { LinkIcon, XIcon } from 'lucide-react';
+import { LinkIcon, XIcon, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
 
 export function NoteEditor() {
-  const { selectedNote, updateNote, getNoteById, removeConnection } = useNotes();
+  const { selectedNote, updateNote, getNoteById, removeConnection, deleteNote } = useNotes();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (selectedNote) {
@@ -39,14 +53,36 @@ export function NoteEditor() {
   const handleSave = () => {
     if (selectedNote) {
       updateNote(selectedNote.id, { title, content });
+      toast({
+        title: "Note Saved",
+        description: `Note "${selectedNote.title}" (${selectedNote.id}) has been saved.`,
+      });
     }
   };
   
   const handleRemoveLink = (linkedNoteId: string) => {
     if (selectedNote) {
         removeConnection(selectedNote.id, linkedNoteId);
+        toast({
+          title: "Link Removed",
+          description: `Link to note ${linkedNoteId} removed.`,
+        });
     }
   }
+
+  const handleDeleteConfirm = () => {
+    if (selectedNote) {
+      const noteIdToDelete = selectedNote.id;
+      const noteTitleToDelete = selectedNote.title;
+      deleteNote(noteIdToDelete);
+      setIsDeleteDialogOpen(false);
+      toast({
+        title: "Note Deleted",
+        description: `Note "${noteTitleToDelete}" (${noteIdToDelete}) and its children have been deleted.`,
+        variant: "destructive",
+      });
+    }
+  };
 
   if (!selectedNote) {
     return (
@@ -67,7 +103,7 @@ export function NoteEditor() {
             id="note-title"
             value={title}
             onChange={handleTitleChange}
-            onBlur={handleSave} // Save on blur
+            onBlur={handleSave} 
             className="mt-1 text-lg font-semibold"
             aria-label="Note title"
           />
@@ -79,8 +115,8 @@ export function NoteEditor() {
             id="note-content"
             value={content}
             onChange={handleContentChange}
-            onBlur={handleSave} // Save on blur
-            className="mt-1 min-h-[calc(100vh-400px)] resize-none" // Adjusted height
+            onBlur={handleSave} 
+            className="mt-1 min-h-[calc(100vh-450px)] resize-none" 
             placeholder="Start writing your note here..."
             aria-label="Note content"
           />
@@ -100,6 +136,7 @@ export function NoteEditor() {
                             onClick={() => handleRemoveLink(linkedId)} 
                             className="absolute right-1 top-1/2 -translate-y-1/2 opacity-50 group-hover:opacity-100"
                             title={`Remove link to ${linkedId}`}
+                            aria-label={`Remove link to note ${linkedId}`}
                         >
                             <XIcon className="h-3 w-3" />
                         </button>
@@ -114,8 +151,31 @@ export function NoteEditor() {
 
         <LinkSuggester currentNote={selectedNote} />
 
-        <div className="flex justify-end pt-4">
-          <Button onClick={handleSave}>Save Note</Button>
+        <div className="flex justify-end items-center gap-2 pt-4">
+          <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" disabled={!selectedNote}>
+                <Trash2 className="mr-2 h-4 w-4" /> Delete Note
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the note 
+                  <span className="font-semibold"> "{selectedNote.title}" ({selectedNote.id})</span>
+                  , all of its child notes, and remove any links to it from other notes.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteConfirm}>
+                  Confirm Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button onClick={handleSave} disabled={!selectedNote}>Save Note</Button>
         </div>
         <p className="text-xs text-muted-foreground text-right">
           Last updated: {new Date(selectedNote.updatedAt).toLocaleString()}

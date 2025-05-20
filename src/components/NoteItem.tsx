@@ -4,7 +4,7 @@
 import type { Note } from '@/app/types';
 import { useNotes } from '@/contexts/NoteContext';
 import { cn } from '@/lib/utils';
-import { FileText, PlusCircle, Trash2 } from 'lucide-react';
+import { FileText, PlusCircle } from 'lucide-react'; // Removed Trash2
 import { Button } from './ui/button';
 
 interface NoteItemProps {
@@ -15,19 +15,14 @@ interface NoteItemProps {
 }
 
 export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
-  const { addNote, deleteNote } = useNotes();
+  const { addNote } = useNotes(); // Removed deleteNote
 
   const handleAddNewChild = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent selecting the note when clicking the button
     addNote(note.id);
   };
 
-  const handleDeleteNote = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent selecting the note when clicking the button
-    if (window.confirm(`Are you sure you want to delete note "${note.title}" (${note.id})? This will also delete all its children.`)) {
-      deleteNote(note.id);
-    }
-  };
+  // Removed handleDeleteNote function
 
   return (
     <div
@@ -50,9 +45,7 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleAddNewChild} title={`Add child note to ${note.title} (${note.id})`}>
           <PlusCircle className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleDeleteNote} title={`Delete note ${note.title} (${note.id})`}>
-          <Trash2 className="h-4 w-4 text-destructive" />
-        </Button>
+        {/* Removed Delete Button */}
       </div>
     </div>
   );

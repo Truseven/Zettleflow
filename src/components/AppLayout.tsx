@@ -21,18 +21,31 @@ import { useNotes } from '@/contexts/NoteContext';
 import { useState, useEffect } from 'react';
 import { PlusCircle, Settings, LogOut, Sun, Moon } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
+import { DraggableVerticalHandle } from './DraggableVerticalHandle';
+
+const DEFAULT_SIDEBAR_WIDTH_PX = 256; // 16rem
+const MIN_SIDEBAR_WIDTH_PX = 180; // Approx 11.25rem
+const MAX_SIDEBAR_WIDTH_PX = 600; // Approx 37.5rem
 
 export function AppLayout() {
   const { addNote } = useNotes();
   const [searchTerm, setSearchTerm] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH_PX);
 
   // Effect to load theme from localStorage and set initial theme
   useEffect(() => {
     const storedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
-    // Respect system preference if no theme is stored
     const initialTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     setTheme(initialTheme);
+
+    const storedSidebarWidth = localStorage.getItem('sidebarWidth');
+    if (storedSidebarWidth) {
+      const numWidth = parseInt(storedSidebarWidth, 10);
+      if (!isNaN(numWidth)) {
+        setSidebarWidth(Math.max(MIN_SIDEBAR_WIDTH_PX, Math.min(numWidth, MAX_SIDEBAR_WIDTH_PX)));
+      }
+    }
   }, []);
 
   // Effect to apply theme to HTML element and save to localStorage
@@ -49,8 +62,17 @@ export function AppLayout() {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
   };
 
+  const handleSidebarResize = (newWidth: number) => {
+    const clampedWidth = Math.max(MIN_SIDEBAR_WIDTH_PX, Math.min(newWidth, MAX_SIDEBAR_WIDTH_PX));
+    setSidebarWidth(clampedWidth);
+    localStorage.setItem('sidebarWidth', clampedWidth.toString());
+  };
+
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider
+      defaultOpen={true}
+      style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+    >
       <Sidebar collapsible="icon" className="border-r">
         <SidebarHeader className="p-4">
           <div className="flex items-center justify-between">
@@ -74,24 +96,30 @@ export function AppLayout() {
             <SidebarMenuItem>
               <SidebarMenuButton onClick={toggleTheme} tooltip={theme === 'light' ? "Switch to Dark Mode" : "Switch to Light Mode"}>
                 {theme === 'light' ? <Moon /> : <Sun />}
-                <span>Toggle Theme</span>
+                <span className="group-data-[state=expanded]:inline group-data-[state=collapsed]:hidden">Toggle Theme</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Settings (Not Implemented)">
                     <Settings />
-                    <span>Settings</span>
+                    <span className="group-data-[state=expanded]:inline group-data-[state=collapsed]:hidden">Settings</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Logout (Not Implemented)">
                     <LogOut />
-                    <span>Logout</span>
+                    <span className="group-data-[state=expanded]:inline group-data-[state=collapsed]:hidden">Logout</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
+
+      <DraggableVerticalHandle
+        onResize={handleSidebarResize}
+        currentSidebarWidth={sidebarWidth}
+      />
+
       <SidebarInset className="bg-background">
         <NoteEditor />
       </SidebarInset>

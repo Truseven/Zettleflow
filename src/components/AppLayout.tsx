@@ -18,13 +18,36 @@ import { NoteList } from './NoteList';
 import { NoteEditor } from './NoteEditor';
 import { SearchBar } from './SearchBar';
 import { useNotes } from '@/contexts/NoteContext';
-import { useState } from 'react';
-import { PlusCircle, Settings, LogOut } from 'lucide-react';
-import { Toaster } from '@/components/ui/toaster'; // Import Toaster
+import { useState, useEffect } from 'react';
+import { PlusCircle, Settings, LogOut, Sun, Moon } from 'lucide-react';
+import { Toaster } from '@/components/ui/toaster';
 
 export function AppLayout() {
   const { addNote } = useNotes();
   const [searchTerm, setSearchTerm] = useState('');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  // Effect to load theme from localStorage and set initial theme
+  useEffect(() => {
+    const storedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    // Respect system preference if no theme is stored
+    const initialTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTheme(initialTheme);
+  }, []);
+
+  // Effect to apply theme to HTML element and save to localStorage
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
+  };
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -49,6 +72,12 @@ export function AppLayout() {
         <SidebarFooter className="p-4 mt-auto border-t">
            <SidebarMenu>
             <SidebarMenuItem>
+              <SidebarMenuButton onClick={toggleTheme} tooltip={theme === 'light' ? "Switch to Dark Mode" : "Switch to Light Mode"}>
+                {theme === 'light' ? <Moon /> : <Sun />}
+                <span>Toggle Theme</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Settings (Not Implemented)">
                     <Settings />
                     <span>Settings</span>
@@ -66,7 +95,7 @@ export function AppLayout() {
       <SidebarInset className="bg-background">
         <NoteEditor />
       </SidebarInset>
-      <Toaster /> {/* Add Toaster here */}
+      <Toaster />
     </SidebarProvider>
   );
 }

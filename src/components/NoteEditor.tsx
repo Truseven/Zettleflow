@@ -116,7 +116,7 @@ export function NoteEditor() {
             value={content}
             onChange={handleContentChange}
             onBlur={handleSave} 
-            className="mt-1 min-h-[300px] resize-none" 
+            className="mt-1 min-h-[300px] resize-x" 
             placeholder="Start writing your note here..."
             aria-label="Note content"
           />
@@ -184,4 +184,3 @@ export function NoteEditor() {
     </ScrollArea>
   );
 }
-

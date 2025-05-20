@@ -151,7 +151,7 @@ export function NoteEditor() {
 
         <LinkSuggester currentNote={selectedNote} />
 
-        <div className="flex justify-end items-center gap-2 pt-4">
+        <div className="flex justify-between items-center pt-4">
           <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" disabled={!selectedNote}>

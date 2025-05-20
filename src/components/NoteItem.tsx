@@ -4,7 +4,7 @@
 import type { Note } from '@/app/types';
 import { useNotes } from '@/contexts/NoteContext';
 import { cn } from '@/lib/utils';
-import { FileText, GripVertical, PlusCircle, Trash2 } from 'lucide-react';
+import { FileText, PlusCircle, Trash2 } from 'lucide-react';
 import { Button } from './ui/button';
 
 interface NoteItemProps {
@@ -18,13 +18,13 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
   const { addNote, deleteNote } = useNotes();
 
   const handleAddNewChild = (e: React.MouseEvent) => {
-    e.stopPropagation();
+    e.stopPropagation(); // Prevent selecting the note when clicking the button
     addNote(note.id);
   };
 
   const handleDeleteNote = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (window.confirm(`Are you sure you want to delete note "${note.title}" (${note.id})?`)) {
+    e.stopPropagation(); // Prevent selecting the note when clicking the button
+    if (window.confirm(`Are you sure you want to delete note "${note.title}" (${note.id})? This will also delete all its children.`)) {
       deleteNote(note.id);
     }
   };
@@ -47,10 +47,10 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
         <span className="truncate" title={note.title}>{note.id} - {note.title}</span>
       </div>
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleAddNewChild} title={`Add child to ${note.id}`}>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleAddNewChild} title={`Add child note to ${note.title} (${note.id})`}>
           <PlusCircle className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleDeleteNote} title={`Delete ${note.id}`}>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleDeleteNote} title={`Delete note ${note.title} (${note.id})`}>
           <Trash2 className="h-4 w-4 text-destructive" />
         </Button>
       </div>

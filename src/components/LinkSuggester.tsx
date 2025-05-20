@@ -110,9 +110,9 @@ export function LinkSuggester({ currentNote }: LinkSuggesterProps) {
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="font-semibold">
+                      <div className="font-semibold"> {/* Changed from p to div */}
                         Link with: <Badge variant="outline">{suggestion.targetNoteId} - {suggestion.targetNoteTitle}</Badge>
-                      </p>
+                      </div>
                       <p className="text-sm text-muted-foreground mt-1">{suggestion.reason}</p>
                     </div>
                     {!currentNote.linkedNoteIds.includes(suggestion.targetNoteId) && (

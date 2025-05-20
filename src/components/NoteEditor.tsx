@@ -11,25 +11,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from 'react';
 import { LinkSuggester } from './LinkSuggester';
 import { Badge } from './ui/badge';
-import { LinkIcon, XIcon, Trash2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { LinkIcon, XIcon } from 'lucide-react'; // Removed Trash2
 import { useToast } from '@/hooks/use-toast';
 
 export function NoteEditor() {
-  const { selectedNote, updateNote, getNoteById, removeConnection, deleteNote } = useNotes();
+  const { selectedNote, updateNote, getNoteById, removeConnection } = useNotes(); // Removed deleteNote
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  // Removed isDeleteDialogOpen state
   const { toast } = useToast();
 
   useEffect(() => {
@@ -70,19 +59,7 @@ export function NoteEditor() {
     }
   }
 
-  const handleDeleteConfirm = () => {
-    if (selectedNote) {
-      const noteIdToDelete = selectedNote.id;
-      const noteTitleToDelete = selectedNote.title;
-      deleteNote(noteIdToDelete);
-      setIsDeleteDialogOpen(false);
-      toast({
-        title: "Note Deleted",
-        description: `Note "${noteTitleToDelete}" (${noteIdToDelete}) and its children have been deleted.`,
-        variant: "destructive",
-      });
-    }
-  };
+  // Removed handleDeleteConfirm function
 
   if (!selectedNote) {
     return (
@@ -131,7 +108,7 @@ export function NoteEditor() {
                     return (
                     <Badge key={linkedId} variant="secondary" className="group relative pr-7">
                         <LinkIcon className="h-3 w-3 mr-1.5" />
-                        {linkedNote ? `${linkedId} - ${linkedNote.title}` : linkedId}
+                        {linkedNote ? `${linkedNote.title} (${linkedNote.id})` : linkedId}
                         <button 
                             onClick={() => handleRemoveLink(linkedId)} 
                             className="absolute right-1 top-1/2 -translate-y-1/2 opacity-50 group-hover:opacity-100"
@@ -151,30 +128,8 @@ export function NoteEditor() {
 
         <LinkSuggester currentNote={selectedNote} />
 
-        <div className="flex justify-between items-center pt-4">
-          <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" disabled={!selectedNote}>
-                <Trash2 className="mr-2 h-4 w-4" /> Delete Note
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete the note 
-                  <span className="font-semibold"> "{selectedNote.title}" ({selectedNote.id})</span>
-                  , all of its child notes, and remove any links to it from other notes.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteConfirm}>
-                  Confirm Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+        <div className="flex justify-end items-center pt-4">
+          {/* Delete button and AlertDialog removed from here */}
           <Button onClick={handleSave} disabled={!selectedNote}>Save Note</Button>
         </div>
         <p className="text-xs text-muted-foreground text-right">

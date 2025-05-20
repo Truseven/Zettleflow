@@ -28,20 +28,39 @@ const initialNotes: Note[] = [
 ];
 
 export function NoteProvider({ children }: { children: ReactNode }) {
-  const [notes, setNotes] = useState<Note[]>(() => {
-    if (typeof window !== 'undefined') {
-      const savedNotes = localStorage.getItem('zettelFlowNotes');
-      return savedNotes ? JSON.parse(savedNotes) : initialNotes;
-    }
-    return initialNotes;
-  });
+  // Initialize with initialNotes for both server and client's first render.
+  const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
 
+  // Load notes from localStorage only on the client, after initial hydration.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const savedNotes = localStorage.getItem('zettelFlowNotes');
+    if (savedNotes) {
+      try {
+        const parsedNotes = JSON.parse(savedNotes);
+        // Basic validation to ensure it's an array and not empty if initialNotes isn't
+        if (Array.isArray(parsedNotes)) {
+          setNotes(parsedNotes);
+        } else {
+          // If data is malformed, stick with initialNotes and potentially clear bad localStorage
+          localStorage.removeItem('zettelFlowNotes');
+        }
+      } catch (error) {
+        console.error("Failed to parse notes from localStorage, using initial notes.", error);
+        localStorage.removeItem('zettelFlowNotes'); // Clear potentially corrupted data
+        // `notes` state already holds `initialNotes`
+      }
+    }
+    setIsHydrated(true); // Mark hydration as complete for localStorage operations
+  }, []);
+
+  // Save notes to localStorage whenever they change, but only if hydrated.
+  useEffect(() => {
+    if (isHydrated && typeof window !== 'undefined') {
       localStorage.setItem('zettelFlowNotes', JSON.stringify(notes));
     }
-  }, [notes]);
+  }, [notes, isHydrated]);
 
   const selectNote = (noteId: string | null) => {
     setSelectedNoteId(noteId);
@@ -75,13 +94,12 @@ export function NoteProvider({ children }: { children: ReactNode }) {
 
   const deleteNote = (noteId: string) => {
     setNotes(prevNotes => {
-      // Also remove links pointing to this note and update parentage of children (make them top-level or delete - simplified: make top-level)
       return prevNotes
         .filter(note => note.id !== noteId)
         .map(note => ({
           ...note,
           linkedNoteIds: note.linkedNoteIds.filter(id => id !== noteId),
-          parentId: note.parentId === noteId ? null : note.parentId, // Simplification: re-parent children to root
+          parentId: note.parentId === noteId ? null : note.parentId,
         }));
     });
     if (selectedNoteId === noteId) {
@@ -94,10 +112,6 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       if (note.id === fromNoteId && !note.linkedNoteIds.includes(toNoteId)) {
         return { ...note, linkedNoteIds: [...note.linkedNoteIds, toNoteId] };
       }
-      // Optional: Add reverse link for symmetry, or handle display of incoming links separately
-      // if (note.id === toNoteId && !note.linkedNoteIds.includes(fromNoteId)) {
-      //   return { ...note, linkedNoteIds: [...note.linkedNoteIds, fromNoteId] };
-      // }
       return note;
     }));
   };
@@ -107,15 +121,16 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       if (note.id === fromNoteId) {
         return { ...note, linkedNoteIds: note.linkedNoteIds.filter(id => id !== toNoteId) };
       }
-      // Optional: Remove reverse link if symmetric links are maintained
-      // if (note.id === toNoteId) {
-      //  return { ...note, linkedNoteIds: note.linkedNoteIds.filter(id => id !== fromNoteId) };
-      // }
       return note;
     }));
   };
 
   const selectedNote = selectedNoteId ? notes.find(note => note.id === selectedNoteId) || null : null;
+
+  // To prevent rendering components that depend on localStorage until notes are loaded client-side
+  // you might conditionally render children or show a loader, but for this fix,
+  // just ensuring state consistency is key. The brief display of initialNotes before localStorage
+  // data loads is often acceptable. For now, we'll let children render immediately.
 
   return (
     <NoteContext.Provider

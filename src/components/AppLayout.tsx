@@ -19,13 +19,14 @@ import { NoteEditor } from './NoteEditor';
 import { SearchBar } from './SearchBar';
 import { useNotes } from '@/contexts/NoteContext';
 import { useState, useEffect } from 'react';
-import { PlusCircle, Settings, LogOut, Sun, Moon, Palette } from 'lucide-react';
+import { PlusCircle, Settings, LogOut, Sun, Moon, Palette, Menu } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { DraggableVerticalHandle } from './DraggableVerticalHandle';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { useSidebar } from '@/components/ui/sidebar'; // Corrected import path
 
 const DEFAULT_SIDEBAR_WIDTH_PX = 256; // 16rem
 const MIN_SIDEBAR_WIDTH_PX = 180; // Approx 11.25rem
@@ -40,9 +41,6 @@ interface AccentPalette {
     accent: string; // HSL
     accentForeground: string; // HSL
     ring: string; // HSL
-    // For chart colors, we'd add them here if needed
-    // chart1?: string;
-    // chart2?: string;
   };
 }
 
@@ -50,7 +48,7 @@ const ACCENT_PALETTES: AccentPalette[] = [
   {
     id: 'default',
     name: 'Default',
-    values: { // These values will be effectively ignored, as we'll remove inline styles
+    values: { 
       primary: '', 
       primaryForeground: '',
       accent: '',
@@ -62,44 +60,44 @@ const ACCENT_PALETTES: AccentPalette[] = [
     id: 'ocean',
     name: 'Ocean Blue',
     values: {
-      primary: '205 90% 40%', // Darker Blue
-      primaryForeground: '210 40% 98%', // Almost White
-      accent: '200 85% 60%', // Lighter Blue
-      accentForeground: '205 90% 20%', // Dark Blue
-      ring: '200 85% 60%', // Lighter Blue
+      primary: '205 90% 40%', 
+      primaryForeground: '210 40% 98%', 
+      accent: '200 85% 60%', 
+      accentForeground: '205 90% 20%', 
+      ring: '200 85% 60%', 
     },
   },
   {
     id: 'forest',
     name: 'Forest Green',
     values: {
-      primary: '120 60% 30%', // Dark Green
-      primaryForeground: '120 25% 95%', // Almost White
-      accent: '110 50% 50%', // Lighter Green
-      accentForeground: '120 60% 20%', // Darker Green
-      ring: '110 50% 50%', // Lighter Green
+      primary: '120 60% 30%', 
+      primaryForeground: '120 25% 95%', 
+      accent: '110 50% 50%', 
+      accentForeground: '120 60% 20%', 
+      ring: '110 50% 50%', 
     },
   },
   {
     id: 'sunset',
     name: 'Sunset Orange',
     values: {
-      primary: '25 90% 50%', // Bright Orange
-      primaryForeground: '25 80% 98%', // Almost White
-      accent: '35 85% 65%', // Lighter Orange
-      accentForeground: '25 90% 30%', // Darker Orange
-      ring: '35 85% 65%', // Lighter Orange
+      primary: '25 90% 50%', 
+      primaryForeground: '25 80% 98%', 
+      accent: '35 85% 65%', 
+      accentForeground: '25 90% 30%', 
+      ring: '35 85% 65%', 
     },
   },
   {
     id: 'royalPurple',
     name: 'Royal Purple',
     values: {
-      primary: '260 60% 50%', // Purple
-      primaryForeground: '260 50% 98%', // Almost White
-      accent: '270 70% 70%', // Lighter Purple
-      accentForeground: '260 60% 30%', // Darker Purple
-      ring: '270 70% 70%', // Lighter Purple
+      primary: '260 60% 50%', 
+      primaryForeground: '260 50% 98%', 
+      accent: '270 70% 70%', 
+      accentForeground: '260 60% 30%', 
+      ring: '270 70% 70%', 
     },
   }
 ];
@@ -112,6 +110,28 @@ const CSS_VAR_MAP: Record<keyof AccentPalette['values'], string> = {
   ring: '--ring',
 };
 
+// Wrapper component to access sidebar context for the mobile menu trigger
+function MobileMenuTriggerWrapper({ children }: { children: React.ReactNode }) {
+  const { isMobile, openMobile, toggleSidebar } = useSidebar();
+
+  return (
+    <>
+      {isMobile && !openMobile && (
+        <Button
+          variant="ghost"
+          size="icon" 
+          onClick={toggleSidebar}
+          className="fixed top-4 left-4 z-50 bg-background/80 rounded-md shadow-md md:hidden" 
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5" /> 
+        </Button>
+      )}
+      {children}
+    </>
+  );
+}
+
 
 export function AppLayout() {
   const { addNote } = useNotes();
@@ -122,7 +142,6 @@ export function AppLayout() {
   const [activePaletteId, setActivePaletteId] = useState<string>(ACCENT_PALETTES[0].id);
 
 
-  // Effect to load theme and sidebar width from localStorage
   useEffect(() => {
     const storedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
     const initialTheme = storedTheme || (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -141,7 +160,6 @@ export function AppLayout() {
     }
   }, []);
 
-  // Effect to apply theme (light/dark) to HTML element and save to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
       if (theme === 'dark') {
@@ -153,7 +171,6 @@ export function AppLayout() {
     }
   }, [theme]);
 
-  // Effect to apply accent palette CSS variables and save to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const palette = ACCENT_PALETTES.find(p => p.id === activePaletteId);
@@ -169,7 +186,7 @@ export function AppLayout() {
         localStorage.setItem('activePaletteId', activePaletteId);
       }
     }
-  }, [activePaletteId, theme]); // Re-apply if base theme changes too, for 'default' case
+  }, [activePaletteId, theme]); 
 
   const toggleTheme = () => {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
@@ -193,7 +210,7 @@ export function AppLayout() {
       style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
     >
       <Sidebar collapsible="icon" className="border-r">
-        <SidebarHeader className="p-4">
+        <SidebarHeader className="p-4 group-data-[state=collapsed]:p-2"> 
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-semibold text-primary group-data-[state=collapsed]:hidden">ZettelFlow</h1>
             <SidebarTrigger />
@@ -207,7 +224,7 @@ export function AppLayout() {
               <span className="group-data-[state=expanded]:inline group-data-[state=collapsed]:hidden">New Root Note</span>
             </Button>
           </div>
-          <div className="flex-grow min-h-0"> {/* This div allows NoteList to scroll correctly */}
+          <div className="flex-grow min-h-0"> 
             <NoteList searchTerm={searchTerm} />
           </div>
         </SidebarContent>
@@ -279,11 +296,12 @@ export function AppLayout() {
         currentSidebarWidth={sidebarWidth}
       />
 
-      <SidebarInset className="bg-background">
-        <NoteEditor />
-      </SidebarInset>
+      <MobileMenuTriggerWrapper>
+        <SidebarInset className="bg-background">
+          <NoteEditor />
+        </SidebarInset>
+      </MobileMenuTriggerWrapper>
       <Toaster />
     </SidebarProvider>
   );
 }
-

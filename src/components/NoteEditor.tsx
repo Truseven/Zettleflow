@@ -11,28 +11,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from 'react';
 import { LinkSuggester } from './LinkSuggester';
 import { Badge } from './ui/badge';
-import { LinkIcon, XIcon, Trash2 } from 'lucide-react';
+import { LinkIcon, XIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-
 
 export function NoteEditor() {
-  const { selectedNote, updateNote, getNoteById, removeConnection, deleteNote, selectNote } = useNotes();
+  const { selectedNote, updateNote, getNoteById, removeConnection, selectNote } = useNotes();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -64,7 +49,7 @@ export function NoteEditor() {
   };
   
   const handleRemoveLink = (e: React.MouseEvent, linkedNoteId: string) => {
-    e.stopPropagation(); // Prevent badge click from triggering
+    e.stopPropagation(); // Prevent badge click from triggering navigation
     if (selectedNote) {
         removeConnection(selectedNote.id, linkedNoteId);
         toast({
@@ -73,22 +58,6 @@ export function NoteEditor() {
         });
     }
   }
-
-  const handleDeleteConfirm = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (selectedNote) {
-      const noteIdToDelete = selectedNote.id;
-      const noteTitleToDelete = selectedNote.title;
-      deleteNote(noteIdToDelete);
-      setIsDeleteDialogOpen(false);
-      toast({
-        title: "Note Deleted",
-        description: `Note "${noteTitleToDelete}" (${noteIdToDelete}) and its children have been deleted.`,
-        variant: "destructive",
-      });
-    }
-  };
-
 
   if (!selectedNote) {
     return (
@@ -166,37 +135,7 @@ export function NoteEditor() {
 
         <LinkSuggester currentNote={selectedNote} />
 
-        <div className="flex justify-between items-center pt-4">
-            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                <AlertDialogTrigger asChild>
-                    <Button variant="destructive" disabled={!selectedNote}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete Note
-                    </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                    <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the note
-                        <span className="font-semibold"> "{selectedNote.title}" ({selectedNote.id})</span>
-                        , all of its child notes, and remove any links to it from other notes.
-                    </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                    <AlertDialogCancel onClick={(e) => { e.stopPropagation(); setIsDeleteDialogOpen(false); }}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction 
-                        onClick={handleDeleteConfirm} 
-                        className={cn(
-                        buttonVariants({ variant: "destructive" }),
-                        "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    )}>
-                        Confirm Delete
-                    </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-
+        <div className="flex justify-end items-center pt-4"> {/* Changed justify-between to justify-end */}
           <Button onClick={handleSave} disabled={!selectedNote}>Save Note</Button>
         </div>
         <p className="text-xs text-muted-foreground text-right">
@@ -206,4 +145,3 @@ export function NoteEditor() {
     </ScrollArea>
   );
 }
-

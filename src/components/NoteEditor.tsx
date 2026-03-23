@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from 'react';
-import { LinkSuggester } from './LinkSuggester';
 import { Badge } from './ui/badge';
+import { EmptyNoteIllustration } from './EmptyNoteIllustration';
 import { LinkIcon, XIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -52,17 +52,13 @@ export function NoteEditor() {
     e.stopPropagation(); // Prevent badge click from triggering navigation
     if (selectedNote) {
         removeConnection(selectedNote.id, linkedNoteId);
-        toast({
-          title: "Link Removed",
-          description: `Link to note ${linkedNoteId} removed.`,
-        });
     }
   }
 
   if (!selectedNote) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-        <img src="https://placehold.co/300x200.png" alt="Placeholder" data-ai-hint="notebook empty" className="mb-4 rounded-md" />
+        <EmptyNoteIllustration className="mb-4 w-[min(100%,300px)] h-auto text-muted-foreground" />
         <h2 className="text-xl font-semibold text-foreground mb-2">No Note Selected</h2>
         <p className="text-muted-foreground">Select a note from the list or create a new one to start editing.</p>
       </div>
@@ -132,8 +128,6 @@ export function NoteEditor() {
                 <p className="text-xs text-muted-foreground">No explicit links yet.</p>
             )}
         </div>
-
-        <LinkSuggester currentNote={selectedNote} />
 
         <div className="flex justify-end items-center pt-4"> {/* Changed justify-between to justify-end */}
           <Button onClick={handleSave} disabled={!selectedNote}>Save Note</Button>

@@ -19,9 +19,10 @@ import { NoteEditor } from './NoteEditor';
 import { SearchBar } from './SearchBar';
 import { useNotes } from '@/contexts/NoteContext';
 import { useState, useEffect } from 'react';
-import { PlusCircle, Settings, LogOut, Sun, Moon, Palette, Menu } from 'lucide-react';
+import { PlusCircle, LogOut, Sun, Moon, Palette, Menu } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { DraggableVerticalHandle } from './DraggableVerticalHandle';
+import { DataBackupDialog } from './DataBackupDialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -134,7 +135,7 @@ function MobileMenuTriggerWrapper({ children }: { children: React.ReactNode }) {
 
 
 export function AppLayout() {
-  const { addNote } = useNotes();
+  const { addNote, isStorageReady } = useNotes();
   const [searchTerm, setSearchTerm] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH_PX);
@@ -203,6 +204,14 @@ export function AppLayout() {
   const handlePaletteChange = (paletteId: string) => {
     setActivePaletteId(paletteId);
   };
+
+  if (!isStorageReady) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">Loading your notes…</p>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider
@@ -275,12 +284,7 @@ export function AppLayout() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Settings (Not Implemented)">
-                    <Settings />
-                    <span className="group-data-[state=expanded]:inline group-data-[state=collapsed]:hidden">Settings</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
+            <DataBackupDialog />
              <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Logout (Not Implemented)">
                     <LogOut />

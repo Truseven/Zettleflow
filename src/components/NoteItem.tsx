@@ -18,7 +18,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
 
 interface NoteItemProps {
   note: Note;
@@ -30,7 +29,6 @@ interface NoteItemProps {
 export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
   const { addNote, deleteNote } = useNotes();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const { toast } = useToast();
 
   const handleAddNewChild = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -41,11 +39,6 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
     e.stopPropagation(); // Prevent selection or other triggers
     deleteNote(note.id);
     setIsDeleteDialogOpen(false);
-    toast({
-      title: "Note Deleted",
-      description: `Note "${note.title}" (${note.id}) and its children have been deleted.`,
-      variant: "destructive",
-    });
   };
 
   const handleDialogTriggerClick = (e: React.MouseEvent) => {
@@ -83,9 +76,10 @@ export function NoteItem({ note, level, onSelect, isSelected }: NoteItemProps) {
             <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the note
+                This will delete the note
                 <span className="font-semibold"> "{note.title}" ({note.id})</span>
-                , all of its child notes, and remove any links to it from other notes.
+                , all of its child notes, and remove any links to it from other notes. You can use{' '}
+                <strong>Undo</strong> in the notification right after deleting.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
